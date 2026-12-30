@@ -1,0 +1,7 @@
+.venv/
+.vs/
+.ruff_cache/
+__pycache__/
+*.db*
+.vapid.pem
+.env

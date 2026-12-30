@@ -1,0 +1,61 @@
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <ProjectGuid>{5D29428F-AB54-4231-B7F3-1FA18628999D}</ProjectGuid>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <OutputPath>.</OutputPath>
+    <InterpreterId>MSBuild|.venv|$(MSBuildProjectFullPath)</InterpreterId>
+    <ProjectHome>.</ProjectHome>
+    <WorkingDirectory>.</WorkingDirectory>
+    <StartupFile>baslat.py</StartupFile>
+    <Name>KampusBul</Name>
+    <RootNamespace>KampusBul</RootNamespace>
+    <LaunchProvider>Standard Python launcher</LaunchProvider>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">18.0</VisualStudioVersion>
+    <TestFramework>unittest</TestFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="baslat.py" />
+    <Compile Include="app.py" />
+    <Compile Include="mobile.py" />
+    <Compile Include="social.py" />
+    <Compile Include="tests\test_mobile.py" />
+    <Folder Include="mobil\" />
+    <Content Include="mobil\*.*" />
+    <Compile Include="auth.py" />
+    <Compile Include="database.py" />
+    <Folder Include="Fotograflar\" />
+    <Folder Include="model\" />
+    <Content Include="Fotograflar\*.png" />
+    <Content Include="model\*.*" />
+    <Interpreter Include=".venv\">
+      <Id>.venv</Id>
+      <Description>KampusBul Python 3.12</Description>
+      <InterpreterPath>Scripts\python.exe</InterpreterPath>
+      <WindowsInterpreterPath>Scripts\pythonw.exe</WindowsInterpreterPath>
+      <PathEnvironmentVariable>PYTHONPATH</PathEnvironmentVariable>
+      <Version>3.12</Version>
+      <Architecture>X64</Architecture>
+    </Interpreter>
+    <Compile Include="matching.py" />
+    <Compile Include="vision.py" />
+    <Compile Include="ui.py" />
+    <Content Include="Fotograf-Testi.html" />
+    <Folder Include="tests\" />
+    <Compile Include="tests\__init__.py" />
+    <Compile Include="tests\photos.py" />
+    <Compile Include="tests\support.py" />
+    <Compile Include="tests\test_app.py" />
+    <Compile Include="tests\test_auth.py" />
+    <Compile Include="tests\test_matching.py" />
+    <Compile Include="tests\test_vision.py" />
+    <Folder Include="tools\" />
+    <Compile Include="tools\__init__.py" />
+    <Compile Include="tools\prepare_labels.py" />
+    <Compile Include="tools\report.py" />
+    <Content Include="README.md" />
+    <Content Include="Sunum.html" />
+    <Content Include="requirements.txt" />
+  </ItemGroup>
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Python Tools\Microsoft.PythonTools.targets" />
+</Project>

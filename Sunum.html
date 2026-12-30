@@ -1,0 +1,249 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KampüsBul • Proje sunumu</title>
+<style>body{max-width:1000px;margin:auto;padding:4vw;font:18px/1.55 Segoe UI,sans-serif;background:#f5f7f5;color:#103e40}header{background:#103e40;color:white;border-radius:24px;padding:32px}h1{font-size:48px;margin:0}header a{display:inline-block;background:#c5f38e;color:#103e40;padding:10px 20px;border-radius:12px;text-decoration:none}section{padding:24px;background:white;border-radius:18px;margin:22px 0;break-inside:avoid}small,summary{color:#007565;font-weight:bold}summary{cursor:pointer}pre{background:#102e36;color:#edfaf8;padding:18px;overflow:auto;border-radius:12px;font:15px/1.55 Consolas,monospace}b{color:#a5dab3}h2{margin:6px 0}a{color:#007565}</style>
+<header>PYTHON &nbsp; / &nbsp; KAMPÜS KAYIP EŞYA SİSTEMİ<h1>KampüsBul</h1><p>Bir öğrenci çantasını kaybeder, diğeri bulur. Sistem iki ilanı nasıl eşleştirir ve öğrencilerin iletişim bilgilerini göstermeden teslimi nasıl sağlar?</p><a href="http://127.0.0.1:5051/" target="_blank">Canlı demoyu aç ↗</a></header><p><a href="Fotograf-Testi.html">Yedi görselle yapılan 21 karşılaştırmayı incele →</a></p><section><small>CANLI DENEME • 2 HESAP / 6 GÖRSEL</small><h2>Farklı açılardan aynı eşya</h2><p>Normal ve gizli pencerede farklı öğrenci numaralarıyla iki deneme hesabı oluşturun. İlk hesapta “Eşyamı kaybettim” ile 01, ikinci hesapta “Eşya buldum” ile 02 numaralı görseli yükleyin. Aynı kategoriyi seçin. İlk pencerede “İlanlarım” sayfasını yenileyin. 03 numaralı görselle tekrarlayın.</p><h3>Saat · Kahverengi · Kütüphane</h3><p>Lacivert kadranlı, deri kayışlı kol saati</p><div style='display:flex;gap:2%'><a style="width:32%" href="Fotograflar/Saat-01.png" target="_blank"><img style="width:100%;border-radius:12px" alt="Saat 1" src="Fotograflar/Saat-01.png">Saat-01.png</a><a style="width:32%" href="Fotograflar/Saat-02.png" target="_blank"><img style="width:100%;border-radius:12px" alt="Saat 2" src="Fotograflar/Saat-02.png">Saat-02.png</a><a style="width:32%" href="Fotograflar/Saat-03.png" target="_blank"><img style="width:100%;border-radius:12px" alt="Saat 3" src="Fotograflar/Saat-03.png">Saat-03.png</a></div><p>CLIP benzerliği (01–02, 01–03, 02–03) &nbsp; 0,92 · 0,89 · 0,92</p><h3>Çanta · Sarı · Kütüphane</h3><p>Lacivert askılı, ön cepli sırt çantası</p><div style='display:flex;gap:2%'><a style="width:32%" href="Fotograflar/Canta-01.png" target="_blank"><img style="width:100%;border-radius:12px" alt="Çanta 1" src="Fotograflar/Canta-01.png">Canta-01.png</a><a style="width:32%" href="Fotograflar/Canta-02.png" target="_blank"><img style="width:100%;border-radius:12px" alt="Çanta 2" src="Fotograflar/Canta-02.png">Canta-02.png</a><a style="width:32%" href="Fotograflar/Canta-03.png" target="_blank"><img style="width:100%;border-radius:12px" alt="Çanta 3" src="Fotograflar/Canta-03.png">Canta-03.png</a></div><p>CLIP benzerliği (01–02, 01–03, 02–03) &nbsp; 0,93 · 0,94 · 0,92</p><small>Görseller yapay zekâ ile üretildi. Görsel benzerlik, ilanın toplam eşleşme puanından ayrı hesaplanır.</small></section><section><small>CLIP ViT-B/32 • vision.py</small><h2>Fotoğrafta hangi eşya var?</h2><p>Model genel görünümü ve merkezdeki ayrıntıları birleştirip fotoğrafı 512 sayılık bir vektöre dönüştürür. Bu vektör eşya adlarıyla karşılaştırılarak tür tahmin edilir. İki fotoğraf varsa vektörleri de karşılaştırılır. Model bu bilgisayarda çalışır ve yanılabilir.</p><details><summary>Kaynak kodu göster</summary><pre><b> 25</b>  def _embedding(image):
+<b> 26</b>      rgb = ImageOps.fit(image, (224, 224), method=Image.Resampling.BICUBIC)
+<b> 27</b>      x = np.asarray(rgb, dtype=np.float32) / 255
+<b> 28</b>      x = (x - [0.48145466, 0.4578275, 0.40821073]) / [0.26862954, 0.26130258, 0.27577711]
+<b> 29</b>      batch = x.transpose(2, 0, 1)[None].astype(np.float32)
+<b> 30</b>      vector = encoder().run([&quot;image_embeds&quot;], {&quot;pixel_values&quot;: batch})[0][0]
+<b> 31</b>      return vector / np.linalg.norm(vector)
+<b> 32</b>  
+<b> 33</b>  
+<b> 34</b>  def encode(data):
+<b> 35</b>      &quot;&quot;&quot;Genel görünüm ile merkezdeki ayrıntıları eşit ağırlıkla birleştir.&quot;&quot;&quot;
+<b> 36</b>      if not data:
+<b> 37</b>          return None
+<b> 38</b>      with Image.open(BytesIO(data)) as original:
+<b> 39</b>          image = original.convert(&quot;RGB&quot;)
+<b> 40</b>      w, h = image.size
+<b> 41</b>      center = image.crop((w // 4, h // 4, w - w // 4, h - h // 4))
+<b> 42</b>      combined = _embedding(image) + _embedding(center)
+<b> 43</b>      return (combined / np.linalg.norm(combined)).astype(&quot;&lt;f4&quot;).tobytes()
+<b> 44</b>  
+<b> 45</b>  </pre></details></section>
+<p>Sunum için normal ve gizli pencerede iki deneme hesabı açın. Aynı kategoride iki ilan oluşturun, eşleşmeyi gösterin ve sahiplik talebini onaylayın. Canlı demo için yerel sunucu çalışmalıdır.</p><section><small>01 &nbsp; / &nbsp; database.py · 10–20</small><h2>Veri modeli</h2><p>SQLite dört tablo kullanır. student hesapları, item ilanları, claim iki ilan arasındaki sahiplik talebini, message ise talebe bağlı mesajları saklar.</p><details><summary>Kaynak kodu göster</summary><pre><b> 10</b>  schema = &quot;&quot;&quot;
+<b> 11</b>  CREATE TABLE IF NOT EXISTS student(id INTEGER PRIMARY KEY,num TEXT UNIQUE,fullname TEXT,pw TEXT);
+<b> 12</b>  CREATE TABLE IF NOT EXISTS item(id INTEGER PRIMARY KEY,owner INTEGER,kind TEXT,title TEXT,
+<b> 13</b>   category TEXT,color TEXT,place TEXT,stamp TEXT,detail TEXT,image BLOB,hist TEXT,visual BLOB,closed INTEGER DEFAULT 0);
+<b> 14</b>  CREATE TABLE IF NOT EXISTS claim(id INTEGER PRIMARY KEY,lost INTEGER,found INTEGER,proof TEXT,
+<b> 15</b>   state TEXT DEFAULT &#x27;Bekliyor&#x27;,UNIQUE(lost,found));
+<b> 16</b>  CREATE TABLE IF NOT EXISTS message(id INTEGER PRIMARY KEY,room INTEGER,sender INTEGER,body TEXT,
+<b> 17</b>   sent TEXT DEFAULT (datetime(&#x27;now&#x27;,&#x27;localtime&#x27;)));
+<b> 18</b>  &quot;&quot;&quot;
+<b> 19</b>  
+<b> 20</b>  </pre></details></section><section><small>02 &nbsp; / &nbsp; auth.py · 15–46</small><h2>Öğrenci girişi</h2><p>Flask kayıt ve giriş isteklerini işler. Parola özetlenir. Oturum öğrencinin iç kimliğiyle açılır. Üniversite kaydı bu prototipte doğrulanmaz.</p><details><summary>Kaynak kodu göster</summary><pre><b> 15</b>  @accounts.route(&quot;/giris&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+<b> 16</b>  @accounts.route(&quot;/kayit&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+<b> 17</b>  def auth():
+<b> 18</b>      register = request.path == &quot;/kayit&quot;
+<b> 19</b>      title = &quot;Hesap oluştur&quot; if register else &quot;Giriş yap&quot;
+<b> 20</b>      if request.method == &quot;POST&quot;:
+<b> 21</b>          num = value(&quot;num&quot;, 16, 4)
+<b> 22</b>          pw = request.form.get(&quot;pw&quot;, &quot;&quot;)
+<b> 23</b>          if not re.fullmatch(&quot;[0-9]{4,16}&quot;, num) or not 8 &lt;= len(pw) &lt;= 128:
+<b> 24</b>              raise ValueError(
+<b> 25</b>                  &quot;Öğrenci numarası 4–16 rakam, parola 8–128 karakter olmalı.&quot;
+<b> 26</b>              )
+<b> 27</b>          # Kayıt sırasında yalnızca parolanın tuzlu özeti saklanır.
+<b> 28</b>          if register:
+<b> 29</b>              try:
+<b> 30</b>                  sql(
+<b> 31</b>                      &quot;INSERT INTO student(num,fullname,pw) VALUES(?,?,?)&quot;,
+<b> 32</b>                      num,
+<b> 33</b>                      value(&quot;fullname&quot;, 80, 3),
+<b> 34</b>                      generate_password_hash(pw),
+<b> 35</b>                  )
+<b> 36</b>                  g.db.commit()
+<b> 37</b>              except sqlite3.IntegrityError:
+<b> 38</b>                  raise ValueError(&quot;Bu numarayla kayıt oluşturulamadı.&quot;)
+<b> 39</b>          # Hem yeni kayıt hem de tekrar giriş için aynı doğrulama yapılır.
+<b> 40</b>          user = sql(&quot;SELECT * FROM student WHERE num=?&quot;, num).fetchone()
+<b> 41</b>          if not user or not check_password_hash(user[&quot;pw&quot;], pw):
+<b> 42</b>              raise ValueError(&quot;Öğrenci numarası veya parola hatalı.&quot;)
+<b> 43</b>          # Önceki oturumu temizle ve hesap kimliğini sakla.
+<b> 44</b>          session.clear()
+<b> 45</b>          session[&quot;uid&quot;] = user[&quot;id&quot;]
+<b> 46</b>          return redirect(&quot;/&quot;)</pre></details></section><section><small>03 &nbsp; / &nbsp; app.py · 109–145</small><h2>İlan oluşturma</h2><p>Kayıp ilanında fotoğraf isteğe bağlıdır. Buluntu ilanında fotoğraf zorunludur. Tarih ve saat kontrolünden sonra ilan veritabanına yazılır.</p><details><summary>Kaynak kodu göster</summary><pre><b>109</b>  def new(kind):
+<b>110</b>      if kind not in (&quot;kayip&quot;, &quot;buluntu&quot;):
+<b>111</b>          abort(404)
+<b>112</b>      found = kind == &quot;buluntu&quot;
+<b>113</b>      title = &quot;Eşya buldum&quot; if found else &quot;Eşyamı kaybettim&quot;
+<b>114</b>      if request.method == &quot;POST&quot;:
+<b>115</b>          stamp = value(&quot;stamp&quot;)
+<b>116</b>          try:
+<b>117</b>              date = datetime.strptime(stamp, &quot;%d.%m.%Y %H:%M&quot;)
+<b>118</b>          except ValueError:
+<b>119</b>              raise ValueError(&quot;Tarih ve saati GG.AA.YYYY SS:DD biçiminde girin.&quot;)
+<b>120</b>          if date &gt; datetime.now():
+<b>121</b>              raise ValueError(&quot;Gelecekte bir tarih seçilemez.&quot;)
+<b>122</b>          category = value(&quot;category&quot;)
+<b>123</b>          if category not in categories:
+<b>124</b>              abort(400)
+<b>125</b>          image, hist = photo(request.files.get(&quot;image&quot;))
+<b>126</b>          if found and not image:
+<b>127</b>              raise ValueError(&quot;Bulunan eşyanın fotoğrafını ekleyin.&quot;)
+<b>128</b>          sql(
+<b>129</b>              &quot;&quot;&quot;INSERT INTO item(owner,kind,title,category,color,place,stamp,detail,image,hist,visual)
+<b>130</b>                 VALUES(?,?,?,?,?,?,?,?,?,?,?)&quot;&quot;&quot;,
+<b>131</b>              g.uid,
+<b>132</b>              kind,
+<b>133</b>              public(&quot;title&quot;),
+<b>134</b>              category,
+<b>135</b>              public(&quot;color&quot;),
+<b>136</b>              public(&quot;place&quot;),
+<b>137</b>              date.isoformat(),
+<b>138</b>              public(&quot;detail&quot;, 600, 5),
+<b>139</b>              image,
+<b>140</b>              hist,
+<b>141</b>              vision.encode(image),
+<b>142</b>          )
+<b>143</b>          g.db.commit()
+<b>144</b>          flash(&quot;İlanın yayımlandı. Benzer ilanlar aşağıda gösterilir.&quot;)
+<b>145</b>          return redirect(&quot;/&quot;)</pre></details></section><section><small>04 &nbsp; / &nbsp; matching.py · 53–74</small><h2>İki yönlü eşleştirme</h2><p>Aynı kategoride karşı türden ilanlar seçilir. TF-IDF, başlık ve açıklamayı 2–4 karakterlik parçalardan oluşan sayısal vektörlere dönüştürür. Normalleştirilmiş vektörlerin iç çarpımı kosinüs benzerliğini verir. Kayıp ve buluntu sahipleri sayfayı yenileyerek önerileri görür.</p><details><summary>Kaynak kodu göster</summary><pre><b> 53</b>  def rank(item, candidates):
+<b> 54</b>      candidates = [
+<b> 55</b>          x
+<b> 56</b>          for x in candidates
+<b> 57</b>          if x[&quot;category&quot;] == item[&quot;category&quot;] and x[&quot;kind&quot;] != item[&quot;kind&quot;]
+<b> 58</b>      ]
+<b> 59</b>      if not candidates:
+<b> 60</b>          return []
+<b> 61</b>      corpus = [norm(x[&quot;title&quot;] + &quot; &quot; + x[&quot;detail&quot;]) for x in [item, *candidates]]
+<b> 62</b>      matrix = TfidfVectorizer(analyzer=&quot;char_wb&quot;, ngram_range=(2, 4)).fit_transform(
+<b> 63</b>          corpus
+<b> 64</b>      )
+<b> 65</b>      similarities = (matrix[1:] @ matrix[0].T).toarray().ravel()
+<b> 66</b>      results = []
+<b> 67</b>      for other, sim in zip(candidates, similarities):
+<b> 68</b>          lost, found = (item, other) if item[&quot;kind&quot;] == &quot;kayip&quot; else (other, item)
+<b> 69</b>          hours = (
+<b> 70</b>              datetime.fromisoformat(found[&quot;stamp&quot;])
+<b> 71</b>              - datetime.fromisoformat(lost[&quot;stamp&quot;])
+<b> 72</b>          ).total_seconds() / 3600
+<b> 73</b>          if hours &lt; -6:
+<b> 74</b>              continue</pre></details></section><section><small>05 &nbsp; / &nbsp; matching.py · 75–107</small><h2>Puanı nasıl okuruz?</h2><p>Örnek: Metin benzerliği 0,5, renk ve konum aynı, zaman farkı 24 saat ise fotoğrafsız puan 18 + 19,5 + 19 + 12 + 6 = 74,5 olur. İki fotoğraf varsa bu puanın %65’i alınır. CLIP en çok 30 puan, renk dağılımı en çok 5 puan ekler. 42 ve üzeri önerilir. Puan bir olasılık değildir. Görsel benzerlik sahiplik kanıtı değildir.</p><details><summary>Kaynak kodu göster</summary><pre><b> 75</b>          color = same_known(item[&quot;color&quot;], other[&quot;color&quot;])
+<b> 76</b>          place = same_known(item[&quot;place&quot;], other[&quot;place&quot;])
+<b> 77</b>          score = 18 + 39 * sim + 19 * color + 12 * place + 12 / (1 + abs(hours) / 24)
+<b> 78</b>          reasons = [&quot;Kategori&quot;]
+<b> 79</b>          if color:
+<b> 80</b>              reasons.append(&quot;renk&quot;)
+<b> 81</b>          if place:
+<b> 82</b>              reasons.append(&quot;konum&quot;)
+<b> 83</b>          if sim &gt; 0.22:
+<b> 84</b>              reasons.append(&quot;açıklama&quot;)
+<b> 85</b>          if abs(hours) &lt;= 24:
+<b> 86</b>              reasons.append(&quot;zaman&quot;)
+<b> 87</b>          if item[&quot;hist&quot;] and other[&quot;hist&quot;]:
+<b> 88</b>              overlap = (
+<b> 89</b>                  sum(
+<b> 90</b>                      min(int(a), int(b))
+<b> 91</b>                      for a, b in zip(item[&quot;hist&quot;].split(&quot;,&quot;), other[&quot;hist&quot;].split(&quot;,&quot;))
+<b> 92</b>                  )
+<b> 93</b>                  / 2304
+<b> 94</b>              )
+<b> 95</b>              if item[&quot;visual&quot;] and other[&quot;visual&quot;]:
+<b> 96</b>                  visual = similarity(item[&quot;visual&quot;], other[&quot;visual&quot;])
+<b> 97</b>                  # CLIP kosinüs benzerliğini puana dönüştüren deneysel ölçek.
+<b> 98</b>                  points = max(0, min(1, (visual - 0.60) / 0.40))
+<b> 99</b>                  score = 0.65 * score + 30 * points + 5 * overlap
+<b>100</b>                  reasons.append(f&quot;CLIP görsel benzerliği {visual:.2f}&quot;)
+<b>101</b>              else:
+<b>102</b>                  score = 0.85 * score + 15 * overlap
+<b>103</b>              if overlap &gt; 0.65:
+<b>104</b>                  reasons.append(&quot;fotoğraf renkleri&quot;)
+<b>105</b>          if score &gt;= 42:
+<b>106</b>              results.append((round(score), &quot; · &quot;.join(reasons), other))
+<b>107</b>      return sorted(results, key=lambda x: x[0], reverse=True)</pre></details></section><section><small>06 &nbsp; / &nbsp; app.py · 376–404</small><h2>Sahiplik ve mesajlar</h2><p>Kayıp sahibi gizli bir ayrıntı gönderir. Bulan kişi onaylayınca iki öğrenci mesajlaşabilir. Teslim doğrulandığında iki ilan da kapanır. Kimlik bilgileri diğer öğrenciye gösterilmez.</p><details><summary>Kaynak kodu göster</summary><pre><b>376</b>  def inbox():
+<b>377</b>      if request.method == &quot;POST&quot;:
+<b>378</b>          sql(&quot;BEGIN IMMEDIATE&quot;)
+<b>379</b>          c = one(&quot;SELECT * FROM claim WHERE id=?&quot;, value(&quot;room&quot;))
+<b>380</b>          a, b = item(c[&quot;lost&quot;]), item(c[&quot;found&quot;])
+<b>381</b>          action = value(&quot;action&quot;)
+<b>382</b>          if g.uid not in (a[&quot;owner&quot;], b[&quot;owner&quot;]) or a[&quot;closed&quot;] or b[&quot;closed&quot;]:
+<b>383</b>              abort(403)
+<b>384</b>          if (
+<b>385</b>              action in (&quot;Onaylandı&quot;, &quot;Reddedildi&quot;)
+<b>386</b>              and g.uid == b[&quot;owner&quot;]
+<b>387</b>              and c[&quot;state&quot;] == &quot;Bekliyor&quot;
+<b>388</b>          ):
+<b>389</b>              sql(&quot;UPDATE claim SET state=? WHERE id=?&quot;, action, c[&quot;id&quot;])
+<b>390</b>          elif action == &quot;send&quot; and c[&quot;state&quot;] == &quot;Onaylandı&quot;:
+<b>391</b>              sql(
+<b>392</b>                  &quot;INSERT INTO message(room,sender,body) VALUES(?,?,?)&quot;,
+<b>393</b>                  c[&quot;id&quot;],
+<b>394</b>                  g.uid,
+<b>395</b>                  public(&quot;body&quot;, 800),
+<b>396</b>              )
+<b>397</b>          elif action == &quot;done&quot; and c[&quot;state&quot;] == &quot;Onaylandı&quot; and g.uid == a[&quot;owner&quot;]:
+<b>398</b>              finish(a[&quot;id&quot;])
+<b>399</b>              finish(b[&quot;id&quot;])
+<b>400</b>              sql(&quot;UPDATE claim SET state=&#x27;Teslim edildi&#x27; WHERE id=?&quot;, c[&quot;id&quot;])
+<b>401</b>          else:
+<b>402</b>              abort(403)
+<b>403</b>          g.db.commit()
+<b>404</b>          return redirect(&quot;/mesajlar&quot;)</pre></details></section><section><small>07 &nbsp; / &nbsp; ui.py · 34–57</small><h2>Türkçe arayüz</h2><p>Dominate ile sayfanın HTML yapısı Python içinde oluşturulur. Görünüm için ui.py içindeki CSS kuralları kullanılır.</p><details><summary>Kaynak kodu göster</summary><pre><b> 34</b>  def page(title):
+<b> 35</b>      doc = dominate.document(title=title + &quot; • KampüsBul&quot;, lang=&quot;tr&quot;)
+<b> 36</b>      with doc.head:
+<b> 37</b>          t.meta(charset=&quot;utf-8&quot;)
+<b> 38</b>          t.meta(name=&quot;viewport&quot;, content=&quot;width=device-width, initial-scale=1&quot;)
+<b> 39</b>          t.style(CSS)
+<b> 40</b>      with doc:
+<b> 41</b>          with t.header(), t.nav():
+<b> 42</b>              t.a(&quot;◎ KampüsBul&quot;, href=&quot;/&quot;)
+<b> 43</b>              if session.get(&quot;uid&quot;):
+<b> 44</b>                  t.a(&quot;İlanlarım&quot;, href=&quot;/&quot;)
+<b> 45</b>                  t.a(&quot;Tüm ilanlar&quot;, href=&quot;/ilanlar&quot;)
+<b> 46</b>                  t.a(&quot;Talepler ve mesajlar&quot;, href=&quot;/mesajlar&quot;)
+<b> 47</b>                  with form(&quot;/cikis&quot;):
+<b> 48</b>                      t.button(&quot;Çıkış&quot;)
+<b> 49</b>              else:
+<b> 50</b>                  t.small(&quot;KAMPÜS KAYIP EŞYA SİSTEMİ&quot;)
+<b> 51</b>          doc.area = t.main()
+<b> 52</b>          with doc.area:
+<b> 53</b>              for msg in get_flashed_messages():
+<b> 54</b>                  t.div(msg, cls=&quot;notice&quot;)
+<b> 55</b>      return doc
+<b> 56</b>  
+<b> 57</b>  </pre></details></section><section><small>08 &nbsp; / &nbsp; tests/test_app.py · 16–60</small><h2>Üç hesapla test</h2><p>Geçici veritabanında iki öğrenci eşleşir. Üçüncü hesap konuşmaya erişemez. Test ayrıca onay öncesi mesajlaşmanın engellendiğini ve teslim sonrası ilanların kapandığını kontrol eder.</p><details><summary>Kaynak kodu göster</summary><pre><b> 16</b>      def test_flow(self):
+<b> 17</b>          owner, finder, third = map(self.register, [&quot;111111&quot;, &quot;222222&quot;, &quot;333333&quot;])
+<b> 18</b>          attrs = {
+<b> 19</b>              &quot;title&quot;: &quot;Sırt çantası&quot;,
+<b> 20</b>              &quot;category&quot;: &quot;Çanta&quot;,
+<b> 21</b>              &quot;color&quot;: &quot;Mavi&quot;,
+<b> 22</b>              &quot;place&quot;: &quot;Kantin&quot;,
+<b> 23</b>              &quot;stamp&quot;: &quot;20.12.2025 12:00&quot;,
+<b> 24</b>              &quot;detail&quot;: &quot;İki cepli okul çantası&quot;,
+<b> 25</b>          }
+<b> 26</b>          self.post(owner, &quot;/yeni/kayip&quot;, **attrs)
+<b> 27</b>          self.post(finder, &quot;/yeni/buluntu&quot;, **attrs)
+<b> 28</b>          self.assertNotIn(&quot;Sırt&quot;, finder.get(&quot;/&quot;).text)
+<b> 29</b>          self.post(finder, &quot;/yeni/buluntu&quot;, image=blue_photo(), **attrs)
+<b> 30</b>          self.post(owner, &quot;/yeni/kayip&quot;, image=blue_photo(), **attrs)
+<b> 31</b>          for client in (owner, finder):
+<b> 32</b>              html = client.get(&quot;/&quot;).text
+<b> 33</b>              self.assertIn(&quot;Benzerlik&quot;, html)
+<b> 34</b>              self.assertIn(&quot;CLIP görsel benzerliği&quot;, html)
+<b> 35</b>              self.assertNotIn(&quot;Özel İsim&quot;, html)
+<b> 36</b>              self.assertIn(&quot;Sırt&quot;, client.get(&quot;/ilanlar&quot;).text)
+<b> 37</b>          self.assertEqual(owner.get(&quot;/resim/2&quot;).mimetype, &quot;image/jpeg&quot;)
+<b> 38</b>          self.post(owner, &quot;/talep/1/2&quot;, proof=&quot;İçinde yeşil defter var&quot;)
+<b> 39</b>  
+<b> 40</b>          def act(client, action, status=302):
+<b> 41</b>              self.post(
+<b> 42</b>                  client,
+<b> 43</b>                  &quot;/mesajlar&quot;,
+<b> 44</b>                  status,
+<b> 45</b>                  room=&quot;1&quot;,
+<b> 46</b>                  action=action,
+<b> 47</b>                  body=&quot;Kütüphanede buluşalım&quot;,
+<b> 48</b>              )
+<b> 49</b>  
+<b> 50</b>          act(owner, &quot;send&quot;, 403)
+<b> 51</b>          act(third, &quot;Onaylandı&quot;, 403)
+<b> 52</b>          act(finder, &quot;Onaylandı&quot;)
+<b> 53</b>          act(owner, &quot;send&quot;)
+<b> 54</b>          act(third, &quot;send&quot;, 403)
+<b> 55</b>          self.assertIn(&quot;Kütüphanede&quot;, finder.get(&quot;/mesajlar&quot;).text)
+<b> 56</b>          self.assertNotIn(&quot;Kütüphanede&quot;, third.get(&quot;/mesajlar&quot;).text)
+<b> 57</b>          act(owner, &quot;done&quot;)
+<b> 58</b>          self.assertNotIn(&quot;Sırt&quot;, finder.get(&quot;/&quot;).text)
+<b> 59</b>          self.assertEqual(owner.get(&quot;/resim/2&quot;).status_code, 404)
+<b> 60</b>          act(finder, &quot;send&quot;, 403)</pre></details></section></html>

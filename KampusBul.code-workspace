@@ -1,0 +1,14 @@
+{
+  "folders": [{"name": "KampüsBul", "path": "."}],
+  "settings": {
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
+    "python.testing.unittestEnabled": true,
+    "python.testing.unittestArgs": ["-v", "-s", ".", "-p", "test_*.py"],
+    "files.exclude": {"**/__pycache__":true,".venv":true,".tools":true,".ruff_cache":true,"*.db*":true,"*.zip":true}
+  },
+  "extensions": {"recommendations": ["ms-python.python", "ms-python.debugpy"]},
+  "launch": {"version":"0.2.0","configurations":[
+    {"name":"KampüsBul - Tarayıcıda aç","type":"debugpy","request":"launch","program":"${workspaceFolder}/baslat.py","console":"integratedTerminal"},
+    {"name":"KampüsBul - Test","type":"debugpy","request":"launch","module":"unittest","args":["-v"],"console":"integratedTerminal"}
+  ]}
+}
